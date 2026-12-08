@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar v2 — Huber size-curve x peer odds, double held-out, 758 accounted</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<main id="app" aria-busy="true">
+  <header class="cover">
+    <p class="kicker">TOKEN RADAR v2 &middot; SNAPSHOT 2026-11-14 &middot; DEFI LLAMA, TVL &ge; $5M</p>
+    <h1>Which pre-token protocol is worth farming next?</h1>
+    <p class="lede">Every protocol that records no token, ranked by what its launch would be
+    worth if it priced like the live-token protocols that already trade &mdash; fitted, not guessed,
+    and tested twice before a single rank was published.</p>
+    <dl class="evidence" id="evidence">
+      <div><dt>Protocols accounted</dt><dd><span data-check="accounted-n">758</span> / 758</dd></div>
+      <div><dt>Ranked (pre-token, rankable)</dt><dd><span data-check="ranked-n">198</span></dd></div>
+      <div><dt>Watchlist covered</dt><dd>40 / 40</dd></div>
+      <div><dt>Peer fit (live, mcap &gt; 0)</dt><dd>n = <span data-check="peer-n">128</span></dd></div>
+      <div><dt>Held-out A &middot; random 80/20</dt><dd>AUC <span data-check="auc-a">0.71</span> &middot; R&sup2; <span data-check="r2-a">0.17</span></dd></div>
+      <div><dt>Held-out B &middot; 2025 cohort</dt><dd>AUC <span data-check="auc-b">0.83</span> &middot; R&sup2; <span data-check="r2-b">-0.68</span></dd></div>
+      <div><dt>Placebo (20 shuffles, mean AUC)</dt><dd>0.40&ndash;0.61 &middot; near chance</dd></div>
+      <div><dt>Model</dt><dd>Huber size curve, log<sub>10</sub>(mcap/TVL)</dd></div>
+    </dl>
+    <p class="integrity" id="integrity">Integrity strip: checking&hellip;</p>
+    <p class="honest">Read this first: the ranking signal is real but modest (AUC 0.71 / 0.83 against a
+    0.40&ndash;0.61 placebo), and the cohort <em>level</em> fit fails (R&sup2; &minus;0.68) &mdash; the 2025
+    cohort prices differently from older protocols. So this board is a <strong>ranking</strong>, not a
+    price forecast: implied values are the model's claim under the peer curve, every rank carries a
+    bootstrap range, and the farm verdicts are costed, so most rows read SKIP or WATCH once gas,
+    capital and a realistic farmer count are counted. Giants (TVL &ge; $1B)
+    are quarantined: their multiples are extrapolated beyond peer support.</p>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="board" class="on">Board</button>
+    <button data-view="oos">Held-out tests</button>
+    <button data-view="ledger">758 ledger</button>
+    <button data-view="live">Live tokens (not ranked)</button>
+  </nav>
+
+  <section id="board" class="view">
+    <div class="filters">
+      <label>Search <input id="q" type="search" placeholder="name or slug"></label>
+      <label>Category <select id="cat"><option value="">All categories</option></select></label>
+      <label>Verdict <select id="verdict"><option value="">All verdicts</option><option>FARM</option><option>WATCH</option><option>SKIP</option></select></label>
+      <label class="chk"><input id="wl" type="checkbox"> Watchlist only</label>
+      <label class="chk"><input id="giant" type="checkbox"> Giants only (quarantine)</label>
+      <label>Sort <select id="sort"><option value="rank">Rank (implied value)</option><option value="odds">Peer odds</option><option value="tvl">TVL</option><option value="net">Net / hour</option></select></label>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="tbl"><table class="board">
+      <thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>TVL</th><th>7d</th><th>Implied value</th><th>Mult.</th><th>Odds</th><th>Rank range</th><th>Net / h</th><th>Verdict</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="note">Implied value = TVL &times; fitted peer multiple. Odds = probability the protocol's
+    multiple beats the peer median (0.21), from the fitted curve and the residual spread.
+    Rank range = bootstrap p10&ndash;p90 over 100 peer resamples. Click any row for its detail view.</p>
+  </section>
+
+  <section id="detail" class="view" hidden>
+    <p><button id="back">&larr; Back to board</button></p>
+    <div id="detail-body"></div>
+  </section>
+
+  <section id="oos" class="view" hidden>
+    <h2>Held-out tests &mdash; the evidence, before the board</h2>
+    <p>Outcome for both tests: a peer's multiple at or above the peer median (0.21).
+    The model never sees the test fold while fitting.</p>
+    <div id="oos-tables"></div>
+    <h3>Out-of-sample cohort &amp; scatter</h3>
+    <p>Each dot is one of the 128 live-token peers. The curve is the fitted size curve at
+    zero growth, 365 days old, 2 chains. Gold dots are the 2025+ cohort test fold.</p>
+    <div id="scatter"></div>
+    <h3>How to read the failures</h3>
+    <p>Test B's R&sup2; is &minus;0.68: the <em>level</em> of the multiple does not travel across the
+    2025 regime break, even though the <em>ranking</em> does (AUC 0.83). That is why no implied
+    value on this page is presented as a price, and why the farm verdict divides the scenario
+    value by a costed plan instead of trusting the headline number.</p>
+  </section>
+
+  <section id="ledger" class="view" hidden>
+    <h2>The 758-protocol ledger</h2>
+    <p>Every protocol in the snapshot, exactly once. Nothing is silently dropped.</p>
+    <div id="ledger-body"></div>
+  </section>
+
+  <section id="live" class="view" hidden>
+    <h2>Live tokens &mdash; shown, never ranked</h2>
+    <p>These protocols already trade. Their market cap is the market's own value, not a model's,
+    so they sit apart from the board and teach the curve instead. Top 24 by market cap.</p>
+    <div class="tbl"><table class="board"><thead><tr><th>Protocol</th><th>Category</th><th>TVL</th><th>Market cap</th><th>mcap / TVL</th><th>7d</th></tr></thead><tbody id="live-rows"></tbody></table></div>
+  </section>
+
+  <footer>
+    <p>Model: log<sub>10</sub>(mcap/TVL) ~ Huber fit on [1, log<sub>10</sub>TVL&minus;8, (log<sub>10</sub>TVL&minus;8)&sup2;,
+    clipped 7d growth, log<sub>10</sub>(1+age), log<sub>10</sub>(1+chains)], fitted on 128 live-token peers
+    (mcap &gt; 0). Coefficients in data.js. Implied value = TVL &times; 10<sup>fitted log multiple</sup>,
+    clipped to the peer range. Farm scenario: 0.5% of implied value to farmers, split equally among
+    100&middot;&radic;(TVL/$1M) expected farmers (200&ndash;50,000); costs $32 gas + capital held 12 weeks, 8 hours.
+    A verdict of FARM needs net &gt; $25/hour, WATCH &gt; $5/hour, else SKIP. Snapshot: DefiLlama
+    protocols, fetched 2026-11-14. This page makes no claim that any protocol will issue a token.</p>
+  </footer>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
